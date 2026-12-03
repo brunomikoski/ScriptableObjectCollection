@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
-using System.Text.RegularExpressions;
 using JetBrains.Annotations;
 using UnityEditor;
 #if ADDRESSABLES_ENABLED
@@ -436,14 +435,10 @@ namespace BrunoMikoski.ScriptableObjectCollections
 
         private void OnNamespaceTextFieldChanged(ChangeEvent<string> evt)
         {
-            string validCharsOnly = Regex.Replace(evt.newValue, @"[^A-Za-z0-9_\.]+", "_");
-            string noLeadingNumbers = Regex.Replace(validCharsOnly, @"(?<=^|\.)(\d)", "_$1");
-            string singleUnderscores = Regex.Replace(noLeadingNumbers, @"_+", "_");
-            string trimmed = singleUnderscores.Trim('_');
-            trimmed = trimmed.TrimEnd('.');
-            namespaceTextField.SetValueWithoutNotify(trimmed);
+            string sanitized = NamespaceUtility.Sanitize(evt.newValue);
+            namespaceTextField.SetValueWithoutNotify(sanitized);
 
-            SOCSettings.Instance.SetNamespaceForCollection(collection, trimmed);
+            SOCSettings.Instance.SetNamespaceForCollection(collection, sanitized);
         }
 
         private void OnClickGenerateItems(MouseUpEvent evt)

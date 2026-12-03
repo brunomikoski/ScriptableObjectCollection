@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Text.RegularExpressions;
 
 namespace BrunoMikoski.ScriptableObjectCollections
 {
@@ -51,6 +52,17 @@ namespace BrunoMikoski.ScriptableObjectCollections
             }
             
             return @namespace;
+        }
+
+        public static string Sanitize(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+                return string.Empty;
+
+            string validCharsOnly = Regex.Replace(value, @"[^A-Za-z0-9_\.]", string.Empty);
+            string singleSeparators = Regex.Replace(validCharsOnly, @"\.{2,}", Separator.ToString());
+            string trimmed = singleSeparators.Trim(Separator);
+            return Regex.Replace(trimmed, @"(?<=^|\.)(\d)", "_$1");
         }
     }
 }

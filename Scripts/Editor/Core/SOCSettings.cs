@@ -121,7 +121,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
                 
                 if (changeCheck.changed)
                 {
-                    namespacePrefix = newNamespacePrefix;
+                    namespacePrefix = NamespaceUtility.Sanitize(newNamespacePrefix);
                     maximumNamespaceDepth = newMaximumNamespaceDepth;
                     Save();
                 }

@@ -201,7 +201,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
                 if (!string.IsNullOrEmpty(@namespace))
                     @namespace += NamespaceUtility.Separator;
                 @namespace += NamespaceSuffix;
-                return @namespace.TrimEnd('.');
+                return NamespaceUtility.Sanitize(@namespace);
             }
         }
         
@@ -534,12 +534,13 @@ namespace BrunoMikoski.ScriptableObjectCollections
 
                     // Draw fields for the individual components of the namespace.
                     EditorGUILayout.BeginHorizontal();
-                    NamespacePrefix = EditorGUILayout.TextField(
-                        NamespacePrefix, GUILayout.Width(EditorGUIUtility.labelWidth));
+                    NamespacePrefix = NamespaceUtility.Sanitize(EditorGUILayout.DelayedTextField(
+                        NamespacePrefix, GUILayout.Width(EditorGUIUtility.labelWidth)));
                     if (AutomaticNamespaceBasedOnFolder.Value)
                         EditorGUILayout.LabelField(AutomaticNamespace, GUILayout.MinWidth(30));
                     else
-                        CustomNamespace.DrawGUILayout(GUIContent.none, GUILayout.MinWidth(30));
+                        CustomNamespace.Value = NamespaceUtility.Sanitize(EditorGUILayout.DelayedTextField(
+                            CustomNamespace.Value, GUILayout.MinWidth(30)));
                     EditorGUILayout.EndHorizontal();
 
                     // Draw a checkbox to make the namespace be inferred from the script folder, or specified manually.

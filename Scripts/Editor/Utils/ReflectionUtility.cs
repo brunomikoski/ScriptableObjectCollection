@@ -5,8 +5,15 @@ using System.Linq.Expressions;
 using System.Reflection;
 using System.Text;
 
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
+
 namespace BrunoMikoski.ScriptableObjectCollections
 {
+    #if UNITY_6000_5_OR_NEWER
+    [NoAutoStaticsCleanup]
+    #endif
     public static partial class ReflectionUtility
     {
         private static Dictionary<Type, List<FieldInfo>> typeToModifiableFieldsCache = new Dictionary<Type, List<FieldInfo>>();
@@ -16,14 +23,14 @@ namespace BrunoMikoski.ScriptableObjectCollections
         {
             if (!ignoreCache && managedReferenceFullTypeNameToTypeCache.TryGetValue(targetManagedFullTypeName, out Type type))
                 return type;
-            
+
             string[] typeInfo = targetManagedFullTypeName.Split(' ');
             type = Type.GetType($"{typeInfo[1]}, {typeInfo[0]}");
             managedReferenceFullTypeNameToTypeCache.Add(targetManagedFullTypeName, type);
 
             return type;
         }
-        
+
         public static List<FieldInfo> GetModifiableFields(Type targetType, bool recursive = true, bool ignoreCache = false)
         {
             if (!ignoreCache && typeToModifiableFieldsCache.TryGetValue(targetType, out List<FieldInfo> result))
@@ -39,11 +46,11 @@ namespace BrunoMikoski.ScriptableObjectCollections
 
                 result.Add(info);
             }
-            
+
             typeToModifiableFieldsCache.Add(targetType, result);
             return result;
         }
-        
+
         public static void CopyFields(Object src, object dst, BindingFlags bindingAttr = BindingFlags.Public
             | BindingFlags.NonPublic
             | BindingFlags.Instance)
@@ -92,10 +99,10 @@ namespace BrunoMikoski.ScriptableObjectCollections
             FieldInfo field = type.GetField(memberName, bindingFlags);
             if ((field != null) && (field.FieldType == typeof(T)))
                 return (T)field.GetValue(obj);
-            
+
             return default(T);
         }
-        
+
 
         public static object GetParentObject(string path, object obj)
         {
@@ -104,8 +111,8 @@ namespace BrunoMikoski.ScriptableObjectCollections
                 return obj;
 
             FieldInfo info = obj.GetType().GetField(
-                fields[0], BindingFlags.Public 
-                           | BindingFlags.NonPublic 
+                fields[0], BindingFlags.Public
+                           | BindingFlags.NonPublic
                            | BindingFlags.Instance);
             obj = info.GetValue(obj);
 

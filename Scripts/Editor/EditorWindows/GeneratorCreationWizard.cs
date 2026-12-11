@@ -4,11 +4,18 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
+
 namespace BrunoMikoski.ScriptableObjectCollections
 {
     /// <summary>
     /// Wizard for creating generator scripts.
     /// </summary>
+    #if UNITY_6000_5_OR_NEWER
+    [NoAutoStaticsCleanup]
+    #endif
     public sealed class GeneratorCreationWizard : EditorWindow
     {
         private const string GeneratorNameField = "NameInputField";
@@ -18,7 +25,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
         private string templateName;
 
         private string targetFolderPath;
-        
+
         private static Type collectionType;
 
         public static void Show(Type collectionType)
@@ -48,7 +55,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
         private void InferFolder()
         {
             targetFolderPath = Path.GetDirectoryName(CreateCollectionWizard.LastGeneratedCollectionScriptPath.Value);
-            
+
             // If we can find the script that the collection belongs to, default to that.
             if (ScriptUtility.TryGetScriptOfClass(collectionType, out MonoScript collectionScript))
             {
@@ -72,7 +79,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
             EditorGUILayout.LabelField(collectionType.Name, EditorStyles.boldLabel);
             EditorGUILayout.EndHorizontal();
             EditorGUILayout.Space();
-            
+
             GUI.SetNextControlName(GeneratorNameField);
             generatorName = EditorGUILayout.TextField("Generator Name", generatorName);
 
@@ -85,7 +92,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
             }
 
             EditorGUILayout.Space();
-            
+
             using (new EditorGUI.DisabledScope(!AreSettingsValid()))
             {
                 if (GUILayout.Button("Create"))
@@ -130,7 +137,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
 
             if (targetFolderPath == null)
                 return false;
-            
+
             if (AssetDatabase.LoadAssetAtPath<MonoScript>(Path.Combine(targetFolderPath, $"{generatorName}.cs")) != null)
                 return false;
 

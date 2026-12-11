@@ -2,12 +2,19 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
 
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
+
 namespace BrunoMikoski.ScriptableObjectCollections
 {
+    #if UNITY_6000_5_OR_NEWER
+    [NoAutoStaticsCleanup]
+    #endif
     public static class NamespaceUtility
     {
         public const char Separator = '.';
-        
+
         /// <summary>
         /// First directory is the Assets folder so we can skip that one.
         /// </summary>
@@ -40,17 +47,17 @@ namespace BrunoMikoski.ScriptableObjectCollections
             {
                 if (FoldersToIgnore.Contains(folders[i]))
                     continue;
-                
+
                 if (namespacesAddedCount != 0)
                     @namespace += Separator;
-                
+
                 @namespace += GetNamespaceForDirectoryName(folders[i]);
                 namespacesAddedCount++;
 
                 if (namespacesAddedCount > depth)
                     return @namespace;
             }
-            
+
             return @namespace;
         }
 

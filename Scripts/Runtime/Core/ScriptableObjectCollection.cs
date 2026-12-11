@@ -8,6 +8,9 @@ using Object = UnityEngine.Object;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
 
 namespace BrunoMikoski.ScriptableObjectCollections
 {
@@ -21,12 +24,12 @@ namespace BrunoMikoski.ScriptableObjectCollections
             {
                 if (guid.IsValid())
                     return guid;
-                
+
                 GenerateNewGUID();
                 return guid;
             }
         }
-        
+
         [SerializeField, HideInInspector]
         protected List<ScriptableObject> items = new List<ScriptableObject>();
         public List<ScriptableObject> Items => items;
@@ -39,12 +42,12 @@ namespace BrunoMikoski.ScriptableObjectCollections
 
         public object SyncRoot => throw new NotSupportedException();
         public bool IsSynchronized => throw new NotSupportedException();
-        
+
         public bool IsFixedSize => false;
         public bool IsReadOnly => false;
 
         public virtual bool ShouldProtectItemOrder => false;
-        
+
         private Dictionary<string,ScriptableObject> itemNameToScriptableObject = new();
         private Dictionary<LongGuid,ScriptableObject> itemGuidToScriptableObject = new();
 
@@ -53,7 +56,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
             get => items[index];
             set => throw new NotSupportedException();
         }
-        
+
         IEnumerator IEnumerable.GetEnumerator()
         {
             return GetEnumerator();
@@ -81,7 +84,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
                 ++i;
             }
         }
-        
+
         public void CopyTo(List<ScriptableObject> list)
         {
             list.Capacity = Math.Max(list.Capacity, Count);
@@ -90,7 +93,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
                 list.Add(e);
             }
         }
-        
+
         public int Add(object value)
         {
             Add((ScriptableObject) value);
@@ -101,7 +104,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
         {
             if (item is not ISOCItem socItem)
                 return false;
-            
+
             int existingIndex = IndexOfEntity(item);
             if (existingIndex >= 0)
             {
@@ -116,7 +119,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
 
             if (items.Contains(item))
                 return false;
-            
+
             items.Add(item);
 
             socItem.SetCollection(this);
@@ -188,7 +191,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
 
             if (!typeof(ISOCItem).IsAssignableFrom(itemType))
                 throw new Exception($"{itemType} does not implement {nameof(ISOCItem)}");
-            
+
             ScriptableObject newItem = CreateInstance(itemType);
             string assetPath = Path.GetDirectoryName(AssetDatabase.GetAssetPath(this));
             string parentFolderPath = Path.Combine(assetPath, "Items" );
@@ -200,10 +203,10 @@ namespace BrunoMikoski.ScriptableObjectCollections
             {
                 itemName = $"{itemType.Name}".ToValidFilename();
             }
-            
+
             string uniqueAssetPath = AssetDatabase.GenerateUniqueAssetPath(Path.Combine(parentFolderPath, itemName + ".asset"));
             string uniqueName = Path.GetFileNameWithoutExtension(uniqueAssetPath);
-            
+
             newItem.name = uniqueName;
 
             if (itemName.IsReservedKeyword())
@@ -211,7 +214,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
 
             ISOCItem socItem = newItem as ISOCItem;
             socItem.GenerateNewGUID();
-            
+
             this.Add(newItem);
 
             AssetDatabase.CreateAsset(newItem, uniqueAssetPath);
@@ -222,12 +225,12 @@ namespace BrunoMikoski.ScriptableObjectCollections
 
             return newItem;
         }
-        
+
         public ISOCItem AddNewBaseItem(string targetName)
         {
             return AddNew(GetItemType(), targetName) as ISOCItem;
         }
-        
+
         public ISOCItem GetOrAddNewBaseItem(string targetName)
         {
             ISOCItem item = Items.FirstOrDefault(o => o.name.Equals(targetName, StringComparison.Ordinal)) as ISOCItem;
@@ -236,7 +239,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
 
             return AddNewBaseItem(targetName);
         }
-        
+
         public ISOCItem GetOrAddNew(Type collectionType, string targetName)
         {
             ISOCItem item = Items.FirstOrDefault(o => o.name.Equals(targetName, StringComparison.Ordinal)) as ISOCItem;
@@ -257,7 +260,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
             const string extension = ".asset";
             if (!newName.EndsWith(extension))
                 newName += extension;
-            
+
             AssetDatabase.RenameAsset(path, newName);
         }
 #endif
@@ -340,7 +343,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
 
             if (item is ISOCItem socItem)
                 socItem.SetCollection(this);
-            
+
             ObjectUtility.SetDirty(this);
         }
 
@@ -530,7 +533,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
                     itemGuidToScriptableObject.TryAdd(socItem.GUID, item);
             }
         }
-        
+
         public bool TryGetItemByName(string targetItemName, out ScriptableObject scriptableObjectCollectionItem, StringComparison stringComparison = StringComparison.Ordinal)
         {
             if (!itemNameToScriptableObject.TryGetValue(targetItemName, out scriptableObjectCollectionItem))
@@ -597,6 +600,9 @@ namespace BrunoMikoski.ScriptableObjectCollections
         }
     }
 
+    #if UNITY_6000_5_OR_NEWER
+    [NoAutoStaticsCleanup]
+    #endif
     public class ScriptableObjectCollection<TObjectType> : ScriptableObjectCollection, IList<TObjectType>
         where TObjectType : ScriptableObject, ISOCItem
     {
@@ -647,8 +653,8 @@ namespace BrunoMikoski.ScriptableObjectCollections
 
             return (T) AddNew(typeof(T), targetName);
         }
-        
-        
+
+
         public TObjectType GetOrAddNew(string targetName)
         {
             TObjectType item = Items.FirstOrDefault(o => o.name.Equals(targetName, StringComparison.Ordinal)) as TObjectType;
@@ -657,16 +663,16 @@ namespace BrunoMikoski.ScriptableObjectCollections
 
             return AddNew(targetName);
         }
-        
+
         public TObjectType AddNew(string targetName)
         {
             return (TObjectType) AddNew(GetItemType(), targetName);
-        } 
-        
-        public TObjectType AddNew() 
+        }
+
+        public TObjectType AddNew()
         {
             return (TObjectType)AddNew(GetItemType());
-        } 
+        }
 #endif
 
         public TObjectType GetItemByGUID(LongGuid targetGUID)
@@ -684,7 +690,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
 
             return null;
         }
-        
+
         public List<T> GetItemsByType<T>() where T : TObjectType
         {
             List<T> results = new List<T>();
@@ -696,7 +702,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
 
             return results;
         }
-        
+
         public bool TryGetItemByName<T>(string targetItemName, out T scriptableObjectCollectionItem, StringComparison stringComparison = StringComparison.Ordinal) where T : TObjectType
         {
             if (base.TryGetItemByName(targetItemName, out ScriptableObject resultScriptableObject, stringComparison))
@@ -749,8 +755,8 @@ namespace BrunoMikoski.ScriptableObjectCollections
             ClearCachedValues();
             return remove;
         }
-        
-        
+
+
         IEnumerator<TObjectType> IEnumerable<TObjectType>.GetEnumerator()
         {
             using (IEnumerator<ScriptableObject> enumerator = base.GetEnumerator())

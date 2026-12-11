@@ -6,8 +6,15 @@ using UnityEditor;
 using UnityEditorInternal;
 using UnityEngine;
 
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
+
 namespace BrunoMikoski.ScriptableObjectCollections.Browser
 {
+    #if UNITY_6000_5_OR_NEWER
+    [NoAutoStaticsCleanup]
+    #endif
     [Serializable]
     public class BrowserSettings
     {

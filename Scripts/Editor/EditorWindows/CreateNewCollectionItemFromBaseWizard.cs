@@ -3,17 +3,24 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
+
 namespace BrunoMikoski.ScriptableObjectCollections
 {
+    #if UNITY_6000_5_OR_NEWER
+    [NoAutoStaticsCleanup]
+    #endif
     public sealed class CreateNewCollectionItemFromBaseWizard : EditorWindow
     {
         private const string LAST_COLLECTION_ITEM_SCRIPT_PATH = "CollectionItemScriptPathKey";
         private const string LAST_COLLECTION_ITEM_FULL_NAME_KEY = "NewCollectionItemFullNameKey";
 
-        
+
         private string newClassName;
         private DefaultAsset targetFolder;
-        
+
         private static Type targetType;
         private static Action<bool> onCreationCallback;
 
@@ -32,7 +39,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
             newCollectionItemFromBaseWindow.maxSize = new Vector2(350, 120);
             newCollectionItemFromBaseWindow.ShowPopup();
         }
-        
+
         private void OnDisable()
         {
             onCreationCallback?.Invoke(false);
@@ -46,7 +53,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
                 Close();
                 return;
             }
-            
+
             using (new EditorGUILayout.VerticalScope("Box"))
             {
                 using (new EditorGUILayout.VerticalScope("Box"))
@@ -77,7 +84,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
 
                         if (string.IsNullOrEmpty(path))
                             path = "Assets/";
-                        
+
                         this.targetFolder =
                             AssetDatabase.LoadAssetAtPath<DefaultAsset>(
                                 Path.GetDirectoryName(path));
@@ -108,19 +115,19 @@ namespace BrunoMikoski.ScriptableObjectCollections
                                 targetNamespace = targetType.Namespace;
 
                             targetNamespace = targetNamespace.TrimEnd('.');
-                            
+
                             string parentFolder = AssetDatabase.GetAssetPath(targetFolder);
                             CodeGenerationUtility.CreateNewScript(newClassName,
                                 parentFolder, targetNamespace, string.Empty,$"public class {newClassName} : {targetType}", null);
-                            
+
                             AssetDatabase.SaveAssets();
                             AssetDatabase.Refresh();
-                            
+
                             if (string.IsNullOrEmpty(targetNamespace))
                                 LastCollectionFullName.Value = $"{newClassName}";
                             else
                                 LastCollectionFullName.Value = $"{targetNamespace}.{newClassName}";
-                            
+
                             LastGeneratedCollectionScriptPath.Value = Path.Combine(parentFolder, $"{newClassName}.cs");
                             Close();
                             onCreationCallback.Invoke(true);

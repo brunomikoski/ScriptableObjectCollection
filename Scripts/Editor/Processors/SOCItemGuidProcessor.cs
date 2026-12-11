@@ -2,8 +2,15 @@ using System;
 using System.Collections.Generic;
 using UnityEditor;
 
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
+
 namespace BrunoMikoski.ScriptableObjectCollections
 {
+    #if UNITY_6000_5_OR_NEWER
+    [NoAutoStaticsCleanup]
+    #endif
     internal sealed class SOCItemGuidProcessor : AssetPostprocessor
     {
         // LongGuid -> Unity asset GUID (.meta GUID) of the asset that owns it.

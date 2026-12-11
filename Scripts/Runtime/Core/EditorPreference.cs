@@ -1,6 +1,8 @@
 using UnityEngine;
 using Object = UnityEngine.Object;
-
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
 #if !UNITY_EDITOR
 using System;
 #endif // UNITY_EDITOR
@@ -21,10 +23,13 @@ namespace BrunoMikoski.ScriptableObjectCollections
     /// You can also draw the default editor field associated with it like so:
     /// generateIndirectAccess.DrawGUILayout();
     /// </summary>
+    #if UNITY_6000_5_OR_NEWER
+    [NoAutoStaticsCleanup]
+    #endif
     public abstract class EditorPreference
     {
         protected const string EditorOnlyExceptionMessage = "Can only be called in the Editor.";
-        
+
         private string path;
         public string Path
         {
@@ -32,7 +37,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
             {
                 if (IsProjectSpecific)
                     return ProjectPrefix + path;
-                
+
                 return path;
             }
         }
@@ -54,12 +59,12 @@ namespace BrunoMikoski.ScriptableObjectCollections
                 {
                     string assetsFolder = Application.dataPath;
                     string projectsFolder = assetsFolder.Substring(0, assetsFolder.Length - "/Assets".Length);
-                    
+
                     // NOTE: If you only want the name of the project checkout, you can do that here. That would
                     // conflate save data from checkouts in different drives/parent folders with the same name though,
                     // so I'm choosing to include the path up until the project name too.
                     //string projectName = System.IO.Path.GetFileName(projectsFolder);
-                 
+
                     // Prefix ends up something like C:/Git/YourProjectName/ so it's unique to your checkout.
                     cachedProjectPrefix = projectsFolder + "/";
                 }
@@ -87,13 +92,13 @@ namespace BrunoMikoski.ScriptableObjectCollections
         {
             DrawGUILayout(Label, layoutOptions);
         }
-        
+
         public void DrawGUILayout(string label, params GUILayoutOption[] options)
         {
             DrawGUILayout(new GUIContent(label), options);
         }
     }
-        
+
     public abstract class EditorPreferenceGeneric<ValueType>
         : EditorPreference
     {
@@ -138,7 +143,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
             this.defaultValue = defaultValue;
         }
     }
-        
+
     public class EditorPreferenceBool : EditorPreferenceGeneric<bool>
     {
         protected override bool UnityPrefsValue
@@ -184,13 +189,13 @@ namespace BrunoMikoski.ScriptableObjectCollections
             Value = UnityEditor.EditorGUILayout.ToggleLeft(label, Value, options);
 #endif // UNITY_EDITOR
         }
-        
+
         public void DrawGUILayoutLeft(string label, params GUILayoutOption[] options)
         {
             DrawGUILayoutLeft(new GUIContent(label), options);
         }
     }
-    
+
     public class EditorPreferenceString : EditorPreferenceGeneric<string>
     {
         protected override string UnityPrefsValue
@@ -225,7 +230,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
 #endif // UNITY_EDITOR
         }
     }
-    
+
     public class EditorPreferenceInt : EditorPreferenceGeneric<int>
     {
         protected override int UnityPrefsValue
@@ -260,7 +265,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
 #endif // UNITY_EDITOR
         }
     }
-    
+
     public class EditorPreferenceFloat : EditorPreferenceGeneric<float>
     {
         protected override float UnityPrefsValue
@@ -295,12 +300,12 @@ namespace BrunoMikoski.ScriptableObjectCollections
 #endif // UNITY_EDITOR
         }
     }
-    
+
     public class EditorPreferenceObject<T> : EditorPreferenceGeneric<T>
         where T : Object
     {
         private T cachedAsset;
-        
+
         protected override T UnityPrefsValue
         {
             get
@@ -309,13 +314,13 @@ namespace BrunoMikoski.ScriptableObjectCollections
                 if (cachedAsset == null)
                 {
                     string assetPath = UnityEditor.EditorPrefs.GetString(Path);
-                    
+
                     if (string.IsNullOrEmpty(assetPath))
                         return null;
-                    
+
                     cachedAsset = UnityEditor.AssetDatabase.LoadAssetAtPath<T>(assetPath);
                 }
-                
+
                 return cachedAsset;
 #else
                 throw new Exception(EditorOnlyExceptionMessage);
@@ -330,7 +335,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
                     // Store the new asset's path.
                     string path = value == null ? null : UnityEditor.AssetDatabase.GetAssetPath(value);
                     UnityEditor.EditorPrefs.SetString(Path, path);
-                    
+
                     // Invalidate the cached asset.
                     cachedAsset = null;
                 }

@@ -1,8 +1,15 @@
 using UnityEditor;
 using UnityEngine;
 
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
+
 namespace BrunoMikoski.ScriptableObjectCollections
 {
+    #if UNITY_6000_5_OR_NEWER
+    [NoAutoStaticsCleanup]
+    #endif
     public static class CollectionEditorGUI
     {
         public const string ARROW_RIGHT_CHAR = "\u25BA";
@@ -34,7 +41,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
                 return cachedCloseGUIContent;
             }
         }
-        
+
         private static GUIStyle cachedItemNameStyle;
         public static GUIStyle ItemNameStyle
         {
@@ -42,7 +49,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
             {
                 if (cachedItemNameStyle != null)
                     return cachedItemNameStyle;
-                
+
                 cachedItemNameStyle = new GUIStyle
                 {
                     fontStyle = FontStyle.Bold,

@@ -6,8 +6,15 @@ using UnityEditor;
 using UnityEngine;
 using PopupWindow = UnityEditor.PopupWindow;
 
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
+
 namespace BrunoMikoski.ScriptableObjectCollections.Picker
 {
+    #if UNITY_6000_5_OR_NEWER
+    [NoAutoStaticsCleanup]
+    #endif
     [CustomPropertyDrawer(typeof(CollectionItemPicker<>), true)]
     public class CollectionItemPickerPropertyDrawer : PropertyDrawer
     {
@@ -16,7 +23,7 @@ namespace BrunoMikoski.ScriptableObjectCollections.Picker
 
         private const string COLLECTION_GUID_VALUE_A = "collectionGUIDValueA";
         private const string COLLECTION_GUID_VALUE_B = "collectionGUIDValueB";
-        
+
         private const string ITEMS_PROPERTY_NAME = "indirectReferences";
 
         private static GUIStyle labelStyle;

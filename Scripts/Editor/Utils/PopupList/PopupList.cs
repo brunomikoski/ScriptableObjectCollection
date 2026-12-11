@@ -5,8 +5,15 @@ using System.Reflection;
 using UnityEditor;
 using UnityEngine;
 
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
+
 namespace BrunoMikoski.ScriptableObjectCollections.Popup
 {
+    #if UNITY_6000_5_OR_NEWER
+    [NoAutoStaticsCleanup]
+    #endif
     public class PopupList<T> : PopupWindowContent where T : IPopupListItem
     {
         private const float MINIMUM_WIDTH = 150f;
@@ -38,6 +45,9 @@ namespace BrunoMikoski.ScriptableObjectCollections.Popup
 
         private Vector2 scrollPosition;
 
+        #if UNITY_6000_5_OR_NEWER
+        [NoAutoStaticsCleanup]
+        #endif
         public class InputData
         {
             private static Type implementationType = Type.GetType("UnityEditor.PopupList+InputData, UnityEditor");

@@ -1,8 +1,15 @@
 ﻿using UnityEditor;
 using UnityEngine;
 
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
+
 namespace BrunoMikoski.ScriptableObjectCollections
 {
+    #if UNITY_6000_5_OR_NEWER
+    [NoAutoStaticsCleanup]
+    #endif
     public static class CopyCollectionItemUtility
     {
         private static ScriptableObject source;
@@ -19,7 +26,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
 
             return target.GetType() == source.GetType();
         }
-        
+
         public static void ApplySourceToTarget(ScriptableObject target)
         {
             if (source == null)
@@ -29,6 +36,6 @@ namespace BrunoMikoski.ScriptableObjectCollections
             EditorUtility.CopySerializedManagedFieldsOnly(source, target);
             EditorUtility.SetDirty(target);
         }
-        
+
     }
 }

@@ -1,5 +1,9 @@
 using System.Collections.Generic;
 
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
+
 namespace BrunoMikoski.ScriptableObjectCollections.Picker
 {
     /// <summary>
@@ -16,6 +20,9 @@ namespace BrunoMikoski.ScriptableObjectCollections.Picker
     ///
     /// Rules whose item set is empty are ignored, mirroring the runtime, which skips them as inert.
     /// </summary>
+    #if UNITY_6000_5_OR_NEWER
+    [NoAutoStaticsCleanup]
+    #endif
     public static class CollectionItemQuerySatisfiability
     {
         public readonly struct Rule

@@ -7,8 +7,15 @@ using UnityEditor.IMGUI.Controls;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
+
 namespace BrunoMikoski.ScriptableObjectCollections
 {
+    #if UNITY_6000_5_OR_NEWER
+    [NoAutoStaticsCleanup]
+    #endif
     [CustomPropertyDrawer(typeof(ISOCItem), true)]
     [CustomPropertyDrawer(typeof(ScriptableObjectCollectionItem), true)]
     public class CollectionItemPropertyDrawer : PropertyDrawer
@@ -26,7 +33,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
         private CollectionItemDropdown collectionItemDropdown;
         private ScriptableObject item;
         private float totalHeight;
-        
+
         private bool showingItemPreview;
 
         private FieldInfo overrideFieldInfo;
@@ -68,7 +75,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
         public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
         {
             Initialize(property);
-            
+
             // If this property is inside of a list, don't show a label. It would just say something like "Element 0"
             // anyway which is not useful. Might as well have a bit more room to see what the value says.
             if (property.IsInArray())
@@ -119,7 +126,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
             position.height = 15;
             bool shouldDrawLabel = OptionsAttribute.LabelMode != LabelMode.NoLabel;
             Rect prefixPosition = shouldDrawLabel ? EditorGUI.PrefixLabel(position, label) : position;
-            
+
             int indent = EditorGUI.indentLevel;
             EditorGUI.indentLevel = 0;
             if (collectionItem != null)

@@ -7,8 +7,15 @@ using UnityEngine;
 using UnityEngine.Serialization;
 using Object = UnityEngine.Object;
 
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
+
 namespace BrunoMikoski.ScriptableObjectCollections
 {
+    #if UNITY_6000_5_OR_NEWER
+    [NoAutoStaticsCleanup]
+    #endif
     [Serializable]
     public class SOCSettings
     {
@@ -28,7 +35,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
 
             return provider;
         }
-        
+
         private static SOCSettings instance;
         public static SOCSettings Instance
         {
@@ -55,15 +62,15 @@ namespace BrunoMikoski.ScriptableObjectCollections
         [SerializeField]
         private string namespacePrefix;
         public string NamespacePrefix => namespacePrefix;
-        
+
         [SerializeField]
         private bool useMaximumNamespaceDepth = true;
         public bool UseMaximumNamespaceDepth => useMaximumNamespaceDepth;
 
-        [SerializeField] 
+        [SerializeField]
         private int maximumNamespaceDepth = 2;
         public int MaximumNamespaceDepth => maximumNamespaceDepth;
-        
+
         [SerializeField]
         internal string generatedScriptsDefaultFilePath = @"Assets\Generated\Scripts";
 
@@ -76,7 +83,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
             "Prefix",
             "When using the Create New Collection wizard," +
             "the namespace will always start with this value. Usually the name of the company.");
-        
+
         private static readonly GUIContent namespaceUseMaxDepthGUIContent = new GUIContent(
             "Maximum Depth",
             "If specified, automatically derived namespaces will only include up to this many folders inside your " +
@@ -87,13 +94,13 @@ namespace BrunoMikoski.ScriptableObjectCollections
             this.namespacePrefix = namespacePrefix;
             Save();
         }
-        
+
         public void SetUseMaximumNamespaceDepth(bool useMaximumNamespaceDepth)
         {
             this.useMaximumNamespaceDepth = useMaximumNamespaceDepth;
             Save();
         }
-        
+
         public void SetMaximumNamespaceDepth(int maximumNamespaceDepth)
         {
             this.maximumNamespaceDepth = Mathf.Max(MINIMUM_NAMESPACE_DEPTH, maximumNamespaceDepth);
@@ -118,7 +125,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
                     GUIContent.none, maximumNamespaceDepth);
                 GUI.enabled = wasGuiEnabled;
                 EditorGUILayout.EndHorizontal();
-                
+
                 if (changeCheck.changed)
                 {
                     namespacePrefix = NamespaceUtility.Sanitize(newNamespacePrefix);
@@ -126,7 +133,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
                     Save();
                 }
             }
-            
+
             EditorGUILayout.LabelField("Item Inspector", EditorStyles.boldLabel);
             using (EditorGUI.ChangeCheckScope changeCheck = new EditorGUI.ChangeCheckScope())
             {
@@ -153,7 +160,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
             using (EditorGUI.ChangeCheckScope changeCheck = new EditorGUI.ChangeCheckScope())
             {
                 DefaultAsset pathObject = AssetDatabase.LoadAssetAtPath<DefaultAsset>(generatedScriptsDefaultFilePath);
-                
+
                 pathObject = (DefaultAsset) EditorGUILayout.ObjectField(
                     "Generated Scripts Parent Folder",
                     pathObject,
@@ -207,10 +214,10 @@ namespace BrunoMikoski.ScriptableObjectCollections
             {
                 return AssetDatabase.LoadAssetAtPath<DefaultAsset>(settings.ParentFolderPath);
             }
-            
+
             return null;
         }
-        
+
         public void SetGeneratedScriptsParentFolder(ScriptableObjectCollection collection, Object evtNewValue)
         {
             string assetPath = string.Empty;
@@ -220,12 +227,12 @@ namespace BrunoMikoski.ScriptableObjectCollections
             CollectionSettings settings = GetOrCreateCollectionSettings(collection);
             settings.SetParentFolderPath(assetPath);
         }
-        
+
         public bool GetUseBaseClassForItem(ScriptableObjectCollection collection)
         {
             return GetOrCreateCollectionSettings(collection).UseBaseClassForItems;
         }
-        
+
         public void SetUseBaseClassForItems(ScriptableObjectCollection collection, bool useBaseClass)
         {
             CollectionSettings settings = GetOrCreateCollectionSettings(collection);
@@ -239,16 +246,16 @@ namespace BrunoMikoski.ScriptableObjectCollections
                 return true;
 
             SetWriteAsPartialClass(collection, false);
-            
+
             return false;
         }
-        
+
         public void SetWriteAsPartialClass(ScriptableObjectCollection collection, bool writeAsPartial)
         {
             CollectionSettings settings = GetOrCreateCollectionSettings(collection);
             settings.SetWriteAsPartialClass(writeAsPartial);
         }
-        
+
         public string GetNamespaceForCollection(ScriptableObjectCollection collection)
         {
             return GetOrCreateCollectionSettings(collection).Namespace;
@@ -270,18 +277,18 @@ namespace BrunoMikoski.ScriptableObjectCollections
             CollectionSettings settings = GetOrCreateCollectionSettings(collection);
             settings.SetStaticFilename(targetNewName);
         }
-        
+
         public bool GetEnforceIndirectAccess(ScriptableObjectCollection collection)
         {
             return GetOrCreateCollectionSettings(collection).EnforceIndirectAccess;
         }
-        
+
         public void SetEnforceIndirectAccess(ScriptableObjectCollection collection, bool enforceIndirectAccess)
         {
             CollectionSettings settings = GetOrCreateCollectionSettings(collection);
             settings.SetEnforceIndirectAccess(enforceIndirectAccess);
         }
-        
+
         public CollectionSettings GetOrCreateCollectionSettings(ScriptableObjectCollection collection)
         {
             string path = AssetDatabase.GetAssetPath(collection);

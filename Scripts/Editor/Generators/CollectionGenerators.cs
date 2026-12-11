@@ -8,18 +8,25 @@ using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
+
 namespace BrunoMikoski.ScriptableObjectCollections
 {
     /// <summary>
     /// Responsible for managing collection generators.
     /// </summary>
-    public static class CollectionGenerators 
+    #if UNITY_6000_5_OR_NEWER
+    [NoAutoStaticsCleanup]
+    #endif
+    public static class CollectionGenerators
     {
-        private static readonly Dictionary<Type, IScriptableObjectCollectionGeneratorBase> generatorTypeToInstance 
+        private static readonly Dictionary<Type, IScriptableObjectCollectionGeneratorBase> generatorTypeToInstance
             = new Dictionary<Type, IScriptableObjectCollectionGeneratorBase>();
-        
+
         private static Type InterfaceType => typeof(IScriptableObjectCollectionGenerator<,>);
-        
+
         [InitializeOnLoadMethod]
         private static void Initialize()
         {
@@ -39,7 +46,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
 
             return instance;
         }
-        
+
         private static void GetGeneratorTypes(Type generatorType, out Type collectionType, out Type templateType)
         {
             Type interfaceType = generatorType.GetInterface(InterfaceType.Name);
@@ -47,7 +54,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
             collectionType = genericArguments[0];
             templateType = genericArguments[1];
         }
-        
+
         private static Type[] GetAllGeneratorTypes()
         {
             return InterfaceType.GetAllAssignableClasses();
@@ -65,7 +72,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
 
             return null;
         }
-        
+
         public static void RunAllGenerators()
         {
             Type[] generatorTypes = GetAllGeneratorTypes();
@@ -73,29 +80,29 @@ namespace BrunoMikoski.ScriptableObjectCollections
             {
                 RunGeneratorInternal(generatorType, false);
             }
-            
+
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
         }
-        
+
         public static void RunGenerator(Type generatorType, ScriptableObjectCollection targetCollection = null, bool generateStaticAccess = false)
         {
             IScriptableObjectCollectionGeneratorBase generator = GetGenerator(generatorType);
 
-            RunGeneratorInternal(generator, targetCollection, true, generateStaticAccess);        
+            RunGeneratorInternal(generator, targetCollection, true, generateStaticAccess);
         }
-        
+
         public static void RunGenerator(Type generatorType, bool generateStaticAccess = false)
         {
             RunGeneratorInternal(generatorType, true, generateStaticAccess);
         }
-        
+
         public static void RunGenerator<GeneratorType>(bool generateStaticAccess = false)
             where GeneratorType : IScriptableObjectCollectionGeneratorBase
         {
             RunGenerator(typeof(GeneratorType), generateStaticAccess);
         }
-        
+
         public static void RunGenerator(
             IScriptableObjectCollectionGeneratorBase generator, bool generateStaticAccess = false)
         {
@@ -113,7 +120,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
             IScriptableObjectCollectionGeneratorBase generator, ScriptableObjectCollection collection, bool refresh, bool generateStaticAccess)
         {
             Type generatorType = generator.GetType();
-            
+
             GetGeneratorTypes(generatorType, out Type collectionType, out Type itemTemplateType);
 
             if (collection == null)
@@ -168,7 +175,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
                     }
                 }
             }
-            
+
             // Now try to find or create corresponding items in the collection and copy the fields over.
             for (int i = 0; i < templates.Count; i++)
             {
@@ -180,26 +187,26 @@ namespace BrunoMikoski.ScriptableObjectCollections
 
                 if (!TryGetItemTemplateType(itemTemplate, out Type templateItemType))
                     templateItemType = collection.GetItemType();
-                
+
                 ISOCItem itemInstance = collection.GetOrAddNew(templateItemType, itemTemplate.name);
 
                 CopyFieldsFromTemplateToItem(itemTemplate, itemInstance);
             }
-            
-            
+
+
             // Optional Callback to be called when the generation completes
             MethodInfo completionCallback = generatorType.GetMethod(
                 "OnItemsGenerationComplete", BindingFlags.Public | BindingFlags.Instance);
             if (completionCallback != null)
                 completionCallback!.Invoke(generator, new object[] {collection });
-            
+
 
             if (refresh)
             {
                 AssetDatabase.SaveAssets();
                 AssetDatabase.Refresh();
             }
-            
+
             if (generateStaticAccess)
                 CodeGenerationUtility.GenerateStaticCollectionScript(collection);
 
@@ -215,7 +222,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
                 resultType = null;
                 return false;
             }
-            
+
             resultType = itemType.GetGenericArguments().First();
             return resultType != null;
         }
@@ -225,7 +232,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
             Type itemType = GetGenericItemType(itemTemplate);
             if (itemType == null)
                 return null;
-            
+
             Type genericType = itemType.GetGenericArguments().First();
             return genericType;
         }
@@ -247,7 +254,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
         {
             SerializedObject serializedObject = new SerializedObject(itemInstance as ScriptableObject);
             serializedObject.Update();
-            
+
             Type itemTemplateType = itemTemplate.GetType();
             FieldInfo[] fields = itemTemplateType.GetFields(
                 BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
@@ -256,7 +263,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
             {
                 CopyFieldToSerializedProperty(field, itemTemplate, serializedObject);
             }
-            
+
             serializedObject.ApplyModifiedProperties();
         }
 
@@ -270,9 +277,9 @@ namespace BrunoMikoski.ScriptableObjectCollections
             // Get the property to copy the value to.
             if(!serializedObject.TryFindProperty(field.Name, out SerializedProperty serializedProperty))
                 return;
-            
+
             object value = field.GetValue(owner);
-            
+
             // Support arrays.
             if (serializedProperty.isArray && serializedProperty.propertyType == SerializedPropertyType.Generic)
             {
@@ -287,7 +294,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
                 }
                 return;
             }
-            
+
             serializedProperty.SetValue(value);
             serializedProperty.serializedObject.ApplyModifiedProperties();
         }

@@ -16,8 +16,15 @@ using UnityEngine.UIElements;
 using Button = UnityEngine.UIElements.Button;
 using Object = UnityEngine.Object;
 
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
+
 namespace BrunoMikoski.ScriptableObjectCollections
 {
+    #if UNITY_6000_5_OR_NEWER
+    [NoAutoStaticsCleanup]
+    #endif
     [CustomEditor(typeof(ScriptableObjectCollection), true)]
     public class CollectionCustomEditor : Editor
     {
@@ -29,7 +36,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
 
         [SerializeField]
         private VisualTreeAsset visualTreeAsset;
-        [SerializeField] 
+        [SerializeField]
         private VisualTreeAsset collectionItemVisualTreeAsset;
 
 
@@ -50,7 +57,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
         private Button expandShrinkButton;
 
         private List<ScriptableObject> filteredItems = new();
-        
+
         private HelpBox helpbox;
         private Toggle writeAddressablesToggle;
         private Button generateStaticFileButton;
@@ -133,7 +140,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
             collectionItemListView.makeItem = MakeCollectionItemListItem;
             collectionItemListView.bindItem = BindCollectionItemListItem;
             collectionItemListView.itemIndexChanged += OnCollectionItemOrderChanged;
-            
+
             if (ScriptableObjectCollectionUtility.IsTryingToGoToItem(out int targetIndex))
             {
                 collectionItemListView.schedule.Execute(() =>
@@ -181,7 +188,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
                 UpdateAutomaticallyLoaded();
                 UpdateHelpBox();
             });
-            
+
             Toggle writeAsPartialClass = root.Q<Toggle>("write-partial-class-toggle");
             writeAsPartialClass.value = SOCSettings.Instance.GetWriteAsPartialClass(collection);
             writeAsPartialClass.SetEnabled(CodeGenerationUtility.CheckIfCanBePartial(collection));
@@ -190,11 +197,11 @@ namespace BrunoMikoski.ScriptableObjectCollections
                 SOCSettings.Instance.SetWriteAsPartialClass(collection, evt.newValue);
             });
 
-            
+
             ObjectField generatedScriptsParentFolderObjectField =
                 root.Q<ObjectField>("generated-scripts-parent-folder");
             generatedScriptsParentFolderObjectField.value = SOCSettings.Instance.GetParentDefaultAssetScriptsFolderForCollection(collection);
-            
+
             generatedScriptsParentFolderObjectField.RegisterValueChangedCallback(evt =>
             {
                 SOCSettings.Instance.SetGeneratedScriptsParentFolder(collection, evt.newValue);
@@ -224,7 +231,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
                 SOCSettings.Instance.SetEnforceIndirectAccess(collection, evt.newValue);
                 UpdateHelpBox();
             });
-            
+
 
             namespaceTextField = root.Q<TextField>("namespace-textfield");
             namespaceTextField.value = SOCSettings.Instance.GetNamespaceForCollection(collection);
@@ -233,7 +240,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
             VisualElement extraProperties = root.Q<VisualElement>("extra-properties-visual-element");
             IMGUIContainer imguiContainer = extraProperties.Q<IMGUIContainer>();
             InspectorElement.FillDefaultInspector(imguiContainer, serializedObject, this);
-            
+
 
             VisualElement advancedOptionsVisualElement = root.Q<VisualElement>("advanced-options-visual-element");
             helpbox = new HelpBox
@@ -254,10 +261,10 @@ namespace BrunoMikoski.ScriptableObjectCollections
                 SOCSettings.Instance.SetWriteAddressableLoadingMethods(collection, evt.newValue);
                 UpdateHelpBox();
             });
-            
-            
+
+
             expandShrinkButton = root.Q<Button>("expand-button");
-            
+
             expandShrinkButton.clickable.activators.Clear();
             expandShrinkButton.RegisterCallback<MouseUpEvent>(OnToggleExpand);
 
@@ -267,7 +274,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
             IMGUIContainer additionalIMGUIContainer = new IMGUIContainer(DrawAdditionalIMGUI);
             root.Add(additionalIMGUIContainer);
 
-            
+
             root.schedule.Execute(OnVisualTreeCreated).ExecuteLater(100);
 
             return root;
@@ -309,7 +316,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
             Foldout foldout = targetElement.Q<Foldout>("header-foldout");
             foldout.viewDataKey = targetIndex.ToString();
             foldout.text = targetItem.name;
-            
+
             Editor editor = EditorCache.GetOrCreateEditorForObject(targetItem);
 
             Label titleLabel = foldout.Q<Label>();
@@ -321,7 +328,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
             {
                 if (editor == null || editor.target == null)
                     return;
-                
+
                 editor.OnInspectorGUI();
             };
         }
@@ -330,10 +337,10 @@ namespace BrunoMikoski.ScriptableObjectCollections
         {
             if (currentRenamingLabel != null)
                 return;
-            
+
             if (EditorGUIUtility.editingTextField)
                 return;
-            
+
             switch (evt.keyCode)
             {
                 case KeyCode.F2:
@@ -378,10 +385,10 @@ namespace BrunoMikoski.ScriptableObjectCollections
         private void OnCollectionItemOrderChanged(int oldIndex, int newIndex)
         {
             ScriptableObject fromIndexItem = collection.Items[oldIndex];
-        
+
             collection.Items.RemoveAt(oldIndex);
             collection.Items.Insert(newIndex, fromIndexItem);
-        
+
             EditorUtility.SetDirty(collection);
             ReloadFilteredItems();
         }
@@ -587,8 +594,8 @@ namespace BrunoMikoski.ScriptableObjectCollections
 
             collectionItemListView.RefreshItems();
         }
-        
-        
+
+
         private void UpdateHelpBox()
         {
             bool isAddressableAsset = IsAddressableAsset(collection);
@@ -596,7 +603,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
             HelpBoxMessageType helpBoxMessageType = HelpBoxMessageType.Warning;
 
             StringBuilder finalMessage = new StringBuilder();
-            
+
             if (isAddressableAsset && !collection.AutomaticallyLoaded && !SOCSettings.Instance.GetWriteAddressableLoadingMethods(collection))
             {
                 finalMessage.AppendLine("You can use the Write Addressable Loading Methods to generate the loading methods for this collection.");
@@ -607,14 +614,14 @@ namespace BrunoMikoski.ScriptableObjectCollections
             {
                 finalMessage.AppendLine(
                     "This collection is set to be automatically loaded but it's also an Addressables asset, Maybe this should be set to be load manually ");
-                
+
                 helpBoxMessageType = HelpBoxMessageType.Warning;
             }
 
             if (isAddressableAsset && !collection.AutomaticallyLoaded && !SOCSettings.Instance.GetEnforceIndirectAccess(collection))
             {
                 finalMessage.AppendLine("This collection is an not automatically loaded Addressables asset, you should consider enforcing indirect access to avoid loading all the items at once.");
-                
+
                 helpBoxMessageType = HelpBoxMessageType.Warning;
             }
 
@@ -637,7 +644,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
             AddressableAssetSettings settings = AddressableAssetSettingsDefaultObject.Settings;
             if (settings == null)
                 return false;
-            
+
             AddressableAssetEntry entry = settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(assetPath));
             return entry != null;
 #else
@@ -998,7 +1005,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
         {
             RenameItemAtIndex(targetIndex);
         }
-        
+
         private void RenameItemAtIndex(int targetIndex)
         {
             ClearCurrentRenamingItem(false);

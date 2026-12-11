@@ -9,8 +9,15 @@ using UnityEditor.Compilation;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
+
 namespace BrunoMikoski.ScriptableObjectCollections
 {
+    #if UNITY_6000_5_OR_NEWER
+    [NoAutoStaticsCleanup]
+    #endif
     public sealed class CreateCollectionWizard : EditorWindow
     {
         [Flags]
@@ -25,7 +32,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
         private const string FOLDOUT_SETTINGS_KEY = "FoldoutSettings";
         private const string FOLDOUT_SCRIPTABLE_OBJECT_KEY = "FoldoutScriptableObject";
         private const string FOLDOUT_SCRIPT_KEY = "FoldoutScript";
-        
+
         private const string WAITING_SCRIPTS_TO_RECOMPILE_TO_CONTINUE_KEY = "WaitingScriptsToRecompileToContinueKey";
         private const string LAST_COLLECTION_SCRIPTABLE_OBJECT_PATH_KEY = "CollectionScriptableObjectPathKey";
         private const string LAST_COLLECTION_FULL_NAME_KEY = "CollectionFullNameKey";
@@ -41,7 +48,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
             "ScriptFolderMirrorsScriptableObjectFolder";
         private const string CUSTOM_NAMESPACE_KEY = "CustomNamespace";
         private const string AUTOMATIC_NAMESPACE_BASED_ON_FOLDER_KEY = "AutomaticNamespaceBasedOnFolder";
-        
+
         private const string ITEM_NAME_CONTROL = "CreateCollectionWizardItemName";
         private const string ITEM_NAME_DEFAULT = "Item";
         private const string COLLECTION_NAME_DEFAULT = "Collection";
@@ -65,7 +72,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
         {
             get
             {
-                if (cachedScriptableObjectFolderBase != null) 
+                if (cachedScriptableObjectFolderBase != null)
                     return cachedScriptableObjectFolderBase;
 
                 if (!string.IsNullOrEmpty(targetFolder))
@@ -80,12 +87,12 @@ namespace BrunoMikoski.ScriptableObjectCollections
                         AssetDatabase.LoadAssetAtPath<DefaultAsset>(LastCollectionScriptableObjectPath.Value);
                     return cachedScriptableObjectFolderBase;
                 }
-                
+
                 return cachedScriptableObjectFolderBase;
             }
             set => cachedScriptableObjectFolderBase = value;
         }
-        
+
         private string ScriptableObjectFolderPathWithoutParentFolder =>
             ScriptableObjectFolderBase == null
                 ? "Assets/"
@@ -109,10 +116,10 @@ namespace BrunoMikoski.ScriptableObjectCollections
             {
                 if (ScriptFolderMirrorsScriptableObjectFolder.Value)
                     return ScriptableObjectFolderBase;
-                
-                if (cachedScriptsFolderBase != null) 
+
+                if (cachedScriptsFolderBase != null)
                     return cachedScriptsFolderBase;
-                
+
                 if (!string.IsNullOrEmpty(LastScriptsTargetFolder.Value))
                 {
                     cachedScriptsFolderBase =
@@ -120,25 +127,25 @@ namespace BrunoMikoski.ScriptableObjectCollections
                             Path.GetDirectoryName(LastScriptsTargetFolder.Value));
                     return cachedScriptsFolderBase;
                 }
-                
+
                 if (!string.IsNullOrEmpty(targetFolder))
                 {
                     cachedScriptsFolderBase = AssetDatabase.LoadAssetAtPath<DefaultAsset>(targetFolder);
                     return cachedScriptsFolderBase;
                 }
-                
+
                 return cachedScriptsFolderBase;
             }
             set => cachedScriptsFolderBase = value;
         }
-        
+
         private string ScriptsFolderPathWithoutParentFolder
         {
             get
             {
                 if (ScriptFolderMirrorsScriptableObjectFolder.Value)
                     return AutomaticScriptFolder;
-                
+
                 return ScriptsFolderBase == null
                     ? "Assets/"
                     : AssetDatabase.GetAssetPath(ScriptsFolderBase);
@@ -187,7 +194,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
             {
                 if (cachedNamespacePrefix == value)
                     return;
-                
+
                 cachedNamespacePrefix = value;
                 SOCSettings.Instance.SetNamespacePrefix(cachedNamespacePrefix);
             }
@@ -204,7 +211,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
                 return NamespaceUtility.Sanitize(@namespace);
             }
         }
-        
+
         private string cachedAutomaticNamespace;
         private bool hasValidAutomaticNamespace;
 
@@ -226,7 +233,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
 
         private string NamespaceSuffix =>
             AutomaticNamespaceBasedOnFolder.Value ? AutomaticNamespace : CustomNamespace.Value;
-        
+
         private bool UseMaximumNamespaceDepth
         {
             get => SOCSettings.Instance.UseMaximumNamespaceDepth;
@@ -234,11 +241,11 @@ namespace BrunoMikoski.ScriptableObjectCollections
             {
                 if (UseMaximumNamespaceDepth == value)
                     return;
-                
+
                 SOCSettings.Instance.SetUseMaximumNamespaceDepth(value);
             }
         }
-        
+
         private int MaximumNamespaceDepth
         {
             get => SOCSettings.Instance.MaximumNamespaceDepth;
@@ -246,7 +253,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
             {
                 if (MaximumNamespaceDepth == value)
                     return;
-                
+
                 SOCSettings.Instance.SetMaximumNamespaceDepth(value);
             }
         }
@@ -256,7 +263,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
         private static readonly EditorPreferenceBool FoldoutScriptableObject =
             new EditorPreferenceBool(FOLDOUT_SCRIPTABLE_OBJECT_KEY, false, true);
         private static readonly EditorPreferenceBool FoldoutScript = new EditorPreferenceBool(FOLDOUT_SCRIPT_KEY, false, true);
-        
+
 
         private static readonly EditorPreferenceBool WaitingRecompileForContinue =
             new EditorPreferenceBool(WAITING_SCRIPTS_TO_RECOMPILE_TO_CONTINUE_KEY, false, true);
@@ -266,7 +273,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
 
         private static readonly EditorPreferenceString LastCollectionFullName =
             new EditorPreferenceString(LAST_COLLECTION_FULL_NAME_KEY, null, true);
-        
+
         private static readonly EditorPreferenceString LastCollectionNamespace =
             new EditorPreferenceString(LAST_COLLECTION_NAMESPACE_KEY, null, true);
 
@@ -281,7 +288,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
 
         private static readonly EditorPreferenceBool CreateFolderForThisCollectionScripts =
             new EditorPreferenceBool(CREATE_FOLDER_FOR_THIS_COLLECTION_SCRIPTS_KEY, false, true);
-        
+
         private static readonly EditorPreferenceString CollectionFormat =
             new EditorPreferenceString(COLLECTION_FORMAT_KEY, COLLECTION_FORMAT_DEFAULT, true);
 
@@ -301,21 +308,21 @@ namespace BrunoMikoski.ScriptableObjectCollections
 
         private static readonly EditorPreferenceBool GenerateIndirectAccess =
             new EditorPreferenceBool(GENERATE_INDIRECT_ACCESS_KEY, true);
-        
+
         private static readonly EditorPreferenceBool AutoCollectionName =
             new EditorPreferenceBool(AUTO_COLLECTION_NAME_KEY, true);
-        
+
         private static readonly EditorPreferenceBool ScriptFolderMirrorsScriptableObjectFolder =
             new EditorPreferenceBool(SCRIPT_FOLDER_MIRRORS_SCRIPTABLE_OBJECT_FOLDER_KEY, true);
 
         private static readonly EditorPreferenceString CustomNamespace =
             new EditorPreferenceString(CUSTOM_NAMESPACE_KEY, NAMESPACE_DEFAULT);
-        
+
         private static readonly EditorPreferenceBool AutomaticNamespaceBasedOnFolder = new EditorPreferenceBool(
             AUTOMATIC_NAMESPACE_BASED_ON_FOLDER_KEY, true);
 
         private Vector2 scrollPosition;
-        [NonSerialized] 
+        [NonSerialized]
         private bool didFocusDefaultControl;
 
         private string warningText;
@@ -327,10 +334,10 @@ namespace BrunoMikoski.ScriptableObjectCollections
             string targetPath = "";
             if (Selection.objects.FirstOrDefault() is DefaultAsset folder)
                 targetPath = AssetDatabase.GetAssetPath(folder);
-            
+
             Show(targetPath);
         }
-        
+
         private static CreateCollectionWizard GetWindowInstance()
         {
             if (windowInstance == null)
@@ -371,7 +378,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
                 MessageType.Info);
 
             DrawSections();
-            
+
             EditorGUILayout.EndScrollView();
             bool didChange = EditorGUI.EndChangeCheck();
             if (didChange)
@@ -379,7 +386,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
                 hasValidAutomaticScriptFolder = false;
                 hasValidAutomaticNamespace = false;
             }
-            
+
             EditorGUILayout.Space();
 
             bool areSettingsInvalid = !CheckValidityOfSettings();
@@ -413,7 +420,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
         {
             GUI.color = (fieldsFilledInIncorrectly & field) == field ? Color.yellow : Color.white;
         }
-        
+
         private void ResetColorBasedOnFieldValidity()
         {
             GUI.color = Color.white;
@@ -434,7 +441,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
                     ResetColorBasedOnFieldValidity();
 
                     EditorGUILayout.Space();
-                    
+
                     // Allow the collection name to be entered manually for this particular collection, or be automatic.
                     SetColorBasedOnFieldValidity(Fields.CollectionName);
                     if (AutoCollectionName.Value)
@@ -452,13 +459,13 @@ namespace BrunoMikoski.ScriptableObjectCollections
                     string collectionFormatControlName = "CreateCollectionWizardCollectionFormat";
                     GUI.SetNextControlName(collectionFormatControlName);
                     CollectionFormat.DrawGUILayout(GUIContent.none, GUILayout.MinWidth(50));
-                    
+
                     // Allow the format to be reset.
                     bool reset = GUILayout.Button("R", EditorStyles.miniButton, GUILayout.Width(24));
                     if (reset)
                     {
                         CollectionFormat.Value = COLLECTION_FORMAT_DEFAULT;
-                        
+
                         // Make sure to deselect the collection format otherwise you don't see it reset.
                         if (GUI.GetNameOfFocusedControl() == collectionFormatControlName)
                             GUI.FocusControl(string.Empty);
@@ -498,7 +505,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
                 EditorGUI.indentLevel--;
             }
         }
-        
+
         private void DrawScriptsSection()
         {
             using (new EditorGUILayout.VerticalScope("Box"))
@@ -528,7 +535,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
                     CreateFolderForThisCollectionScripts.DrawGUILayoutLeft($"Create parent {CollectionName} folder");
 
                     EditorGUILayout.Space();
-                    
+
                     EditorGUILayout.LabelField("Namespace", EditorStyles.boldLabel);
                     EditorGUILayout.LabelField(Namespace, EditorStyles.miniLabel);
 
@@ -573,13 +580,13 @@ namespace BrunoMikoski.ScriptableObjectCollections
             pathToInferFrom = pathToInferFrom.ToPathWithConsistentSeparators();
             string[] folders = pathToInferFrom.Split(Path.AltDirectorySeparatorChar);
             bool didFindScriptableObjectsFolder = false;
-            
+
             string scriptsFolder = string.Empty;
             for (int i = 0; i < folders.Length; i++)
             {
                 if (i > 0)
                     scriptsFolder += Path.AltDirectorySeparatorChar;
-                
+
                 // The Scriptable Objects folder is expected to have a certain name. That particular name is to be
                 // replaced with the name of the scripts folder so that we create a folder that is on the same level as
                 // the configurations, but inside a Scripts folder instead.
@@ -589,7 +596,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
                     didFindScriptableObjectsFolder = true;
                     continue;
                 }
-                
+
                 scriptsFolder += folders[i];
             }
 
@@ -599,16 +606,16 @@ namespace BrunoMikoski.ScriptableObjectCollections
         private void CreateNewCollection()
         {
             LastCollectionNamespace.Value = Namespace;
-            
+
             bool scriptsGenerated = false;
             scriptsGenerated |= CreateCollectionItemScript();
             scriptsGenerated |= CreateCollectionScript();
 
             if (GenerateIndirectAccess.Value)
                 CreateIndirectAccess();
-                
+
             WaitingRecompileForContinue.Value = true;
-            
+
             AssetDatabase.Refresh();
 
             if (!scriptsGenerated)
@@ -625,14 +632,14 @@ namespace BrunoMikoski.ScriptableObjectCollections
             string folder = ScriptsFolderPath;
             LastScriptsTargetFolder.Value = ScriptsFolderPathWithoutParentFolder;
 
-            return CodeGenerationUtility.CreateNewScript(collectionItemName, 
+            return CodeGenerationUtility.CreateNewScript(collectionItemName,
                 folder,
-                Namespace, 
+                Namespace,
                 string.Empty,
-                $"public partial class {collectionItemName} : {nameof(ScriptableObjectCollectionItem)}", null, 
+                $"public partial class {collectionItemName} : {nameof(ScriptableObjectCollectionItem)}", null,
                     typeof(ScriptableObjectCollectionItem).Namespace);
         }
-        
+
         private bool CreateCollectionScript()
         {
             string folder = ScriptsFolderPath;
@@ -659,7 +666,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
             warningText = string.Empty;
             fieldsFilledInIncorrectly = Fields.None;
             bool isValid = true;
-            
+
             if (string.IsNullOrEmpty(collectionItemName))
             {
                 isValid = false;
@@ -703,14 +710,14 @@ namespace BrunoMikoski.ScriptableObjectCollections
                 CompilationPipeline.GetAssemblyNameFromScriptPath(LastGeneratedCollectionScriptPath.Value);
 
             Type targetType = Type.GetType($"{LastCollectionFullName.Value}, {assemblyName}");
-            
+
             ScriptableObjectCollection collectionAsset =
-                ScriptableObjectCollectionUtility.CreateScriptableObjectOfType(targetType, 
+                ScriptableObjectCollectionUtility.CreateScriptableObjectOfType(targetType,
                     windowInstance.ScriptableObjectFolderPath, windowInstance.CollectionName) as ScriptableObjectCollection;
-            
+
             if (!string.IsNullOrEmpty(LastCollectionNamespace.Value))
                 SOCSettings.Instance.SetNamespaceForCollection(collectionAsset, LastCollectionNamespace.Value);
-            
+
             Selection.objects = new Object[] {collectionAsset};
             EditorGUIUtility.PingObject(collectionAsset);
 
@@ -719,8 +726,8 @@ namespace BrunoMikoski.ScriptableObjectCollections
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
         }
-        
-        
+
+
         class CollectionCustomEditorAssetPostProcessor : AssetPostprocessor
         {
             [UsedImplicitly]
@@ -729,7 +736,7 @@ namespace BrunoMikoski.ScriptableObjectCollections
             {
                 if (!didDomainReload)
                     return;
-                
+
                 AfterScriptsAreReady();
             }
         }

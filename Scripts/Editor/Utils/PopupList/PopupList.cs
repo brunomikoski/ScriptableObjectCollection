@@ -11,6 +11,9 @@ using Unity.Scripting.LifecycleManagement;
 
 namespace BrunoMikoski.ScriptableObjectCollections.Popup
 {
+    #if UNITY_6000_5_OR_NEWER
+    [NoAutoStaticsCleanup]
+    #endif
     public class PopupList<T> : PopupWindowContent where T : IPopupListItem
     {
         private const float MINIMUM_WIDTH = 150f;
